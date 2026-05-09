@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Expense Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f4ff;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --border: #dde3f0;
+      --accent: #4f46e5;
+      --accent-light: #ede9fe;
+      --text: #1a1a2e;
+      --muted: #8892aa;
+      --danger: #ef4444;
+      --success: #10b981;
+      --food: #f59e0b;
+      --travel: #3b82f6;
+      --bills: #ef4444;
+      --shopping: #ec4899;
+      --other: #8b5cf6;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 700px 400px at 0% 0%, rgba(79,70,229,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 500px 400px at 100% 100%, rgba(124,58,237,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
+
+    /* Header */
+    header {
+      padding: 36px 0 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .logo-tag {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .logo h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+    .logo h1 span { color: var(--accent); }
+    .header-meta { font-size: 13px; color: var(--muted); text-align: right; line-height: 1.7; }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(79,70,229,0.06);
+      animation: fadeUp 0.5s ease both;
+    }
+    .stat-card:nth-child(1)::before { background: var(--accent); }
+    .stat-card:nth-child(2)::before { background: var(--success); }
+    .stat-card:nth-child(3)::before { background: var(--food); }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .stat-card:nth-child(2) { animation-delay: 0.1s; }
+    .stat-card:nth-child(3) { animation-delay: 0.2s; }
+    .stat-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .stat-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); }
+    .stat-value span { font-size: 13px; font-weight: 400; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+
+    /* Main Grid */
+    .main-grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+
+    /* Form Panel */
+    .form-panel {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(79,70,229,0.08);
+      animation: fadeUp 0.5s ease 0.2s both;
+      position: sticky;
+      top: 24px;
+    }
+    .panel-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+    }
+    .panel-title .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; font-weight: 500; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+      background: #fff;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    textarea { resize: none; height: 68px; }
+
+    .btn-add {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+      margin-top: 4px;
+    }
+    .btn-add:hover { background: #3730a3; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,70,229,0.3); }
+    .btn-add:active { transform: translateY(0); }
+
+    /* Filter bar */
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 7px 16px;
+      border-radius: 50px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+
+    /* Expense List */
+    .expense-list { display: flex; flex-direction: column; gap: 10px; }
+    .expense-item {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      animation: fadeUp 0.3s ease both;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    }
+    .expense-item:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(79,70,229,0.1); transform: translateX(4px); }
+
+    .cat-dot {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .cat-food     { background: rgba(245,158,11,0.12); }
+    .cat-travel   { background: rgba(59,130,246,0.12); }
+    .cat-bills    { background: rgba(239,68,68,0.12); }
+    .cat-shopping { background: rgba(236,72,153,0.12); }
+    .cat-other    { background: rgba(139,92,246,0.12); }
+
+    .expense-info { flex: 1; }
+    .expense-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; color: var(--text); }
+    .expense-meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+    .expense-cat {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .expense-amount {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .btn-delete {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .btn-delete:hover { color: var(--danger); background: rgba(239,68,68,0.08); }
+
+    /* Empty */
+    .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty .icon { font-size: 48px; margin-bottom: 14px; }
+    .empty p { font-size: 14px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 32px; right: 32px;
+      background: #fff;
+      border: 1.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 14px;
+      color: var(--accent);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+      z-index: 100;
+      box-shadow: 0 8px 32px rgba(79,70,229,0.15);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { border-color: var(--danger); color: var(--danger); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr; }
+      .form-panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="logo">
+      <div class="logo-tag">Personal Finance</div>
+      <h1>Expense <span>Tracker</span></h1>
+    </div>
+    <div class="header-meta">
+      <div id="current-date"></div>
+      <div>Powered by Flask REST API</div>
+    </div>
+  </header>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Expenses</div>
+      <div class="stat-value" id="stat-count">0 <span>entries</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Spent</div>
+      <div class="stat-value" id="stat-total">₹0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">This Month</div>
+      <div class="stat-value" id="stat-month">₹0</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="form-panel">
+      <div class="panel-title"><span class="dot"></span> Add New Expense</div>
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="title" placeholder="e.g. Lunch, Metro ticket..." />
+      </div>
+      <div class="form-group">
+        <label>Amount (₹)</label>
+        <input type="number" id="amount" placeholder="0.00" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="category">
+          <option value="food">🍜 Food</option>
+          <option value="travel">🚌 Travel</option>
+          <option value="bills">💡 Bills</option>
+          <option value="shopping">🛍️ Shopping</option>
+          <option value="other">📦 Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Note (optional)</label>
+        <textarea id="note" placeholder="Any additional details..."></textarea>
+      </div>
+      <button class="btn-add" onclick="addExpense()">+ ADD EXPENSE</button>
+    </div>
+
+    <div>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterCat('all', this)">All</button>
+        <button class="filter-btn" onclick="filterCat('food', this)">🍜 Food</button>
+        <button class="filter-btn" onclick="filterCat('travel', this)">🚌 Travel</button>
+        <button class="filter-btn" onclick="filterCat('bills', this)">💡 Bills</button>
+        <button class="filter-btn" onclick="filterCat('shopping', this)">🛍️ Shopping</button>
+        <button class="filter-btn" onclick="filterCat('other', this)">📦 Other</button>
+      </div>
+      <div class="expense-list" id="expense-list">
+        <div class="empty"><div class="icon">💸</div><p>No expenses yet. Add your first one!</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = 'http://127.0.0.1:5000/api';
+  let allExpenses = [];
+  let currentFilter = 'all';
+
+  const catEmoji  = { food:'🍜', travel:'🚌', bills:'💡', shopping:'🛍️', other:'📦' };
+  const catColors = { food:'#f59e0b', travel:'#3b82f6', bills:'#ef4444', shopping:'#ec4899', other:'#8b5cf6' };
+
+  document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-IN', {
+    weekday:'long', year:'numeric', month:'long', day:'numeric'
+  });
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = (type === 'success' ? '✅ ' : '❌ ') + msg;
+    t.className = 'toast show' + (type === 'error' ? ' error' : '');
+    setTimeout(() => t.className = 'toast', 3000);
+  }
+
+  async function loadExpenses() {
+    try {
+      const res = await fetch(`${API}/expenses`);
+      const data = await res.json();
+      allExpenses = data.expenses || [];
+      renderExpenses();
+      updateStats();
+    } catch(e) {
+      showToast('Cannot connect to API. Is Flask running?', 'error');
+    }
+  }
+
+  function renderExpenses() {
+    const list = document.getElementById('expense-list');
+    const filtered = currentFilter === 'all'
+      ? allExpenses
+      : allExpenses.filter(e => e.category === currentFilter);
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty"><div class="icon">💸</div><p>No ${currentFilter === 'all' ? '' : currentFilter} expenses found.</p></div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map((e, i) => `
+      <div class="expense-item" style="animation-delay:${i*0.05}s">
+        <div class="cat-dot cat-${e.category}">${catEmoji[e.category] || '📦'}</div>
+        <div class="expense-info">
+          <div class="expense-title">${e.title}</div>
+          <div class="expense-meta">
+            <span class="expense-cat" style="background:${catColors[e.category]}18;color:${catColors[e.category]}">${e.category}</span>
+            <span>${e.date ? e.date.split(' ')[0] : ''}</span>
+            ${e.note ? `<span>· ${e.note}</span>` : ''}
+          </div>
+        </div>
+        <div class="expense-amount">₹${e.amount}</div>
+        <button class="btn-delete" onclick="deleteExpense(${e.id})">🗑</button>
+      </div>
+    `).join('');
+  }
+
+  function updateStats() {
+    const total = allExpenses.reduce((s, e) => s + e.amount, 0);
+    const now = new Date();
+    const monthExpenses = allExpenses.filter(e => {
+      const d = new Date(e.date);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    });
+    const monthTotal = monthExpenses.reduce((s, e) => s + e.amount, 0);
+    document.getElementById('stat-count').innerHTML = `${allExpenses.length} <span>entries</span>`;
+    document.getElementById('stat-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+    document.getElementById('stat-month').textContent = `₹${monthTotal.toLocaleString('en-IN')}`;
+  }
+
+  async function addExpense() {
+    const title    = document.getElementById('title').value.trim();
+    const amount   = parseFloat(document.getElementById('amount').value);
+    const category = document.getElementById('category').value;
+    const note     = document.getElementById('note').value.trim();
+
+    if (!title || !amount) { showToast('Title and amount are required!', 'error'); return; }
+
+    try {
+      const res = await fetch(`${API}/expenses`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, amount, category, note })
+      });
+      if (res.ok) {
+        showToast('Expense added successfully!');
+        document.getElementById('title').value  = '';
+        document.getElementById('amount').value = '';
+        document.getElementById('note').value   = '';
+        loadExpenses();
+      }
+    } catch(e) { showToast('Failed to add expense', 'error'); }
+  }
+
+  async function deleteExpense(id) {
+    if (!confirm('Delete this expense?')) return;
+    try {
+      const res = await fetch(`${API}/expenses/${id}`, { method: 'DELETE' });
+      if (res.ok) { showToast('Expense deleted!'); loadExpenses(); }
+    } catch(e) { showToast('Failed to delete', 'error'); }
+  }
+
+  function filterCat(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderExpenses();
+  }
+
+  loadExpenses();
+</script>
+</body>
+</html>
